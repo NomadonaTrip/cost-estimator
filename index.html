@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Custom Website Pricing Calculator</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 25px;
+      }
+
+      h1 {
+        color: white;
+        margin-bottom: 10px;
+        font-size: 2.2rem;
+        grid-column: 1 / -1;
+      }
+
+      .subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 30px;
+        font-size: 1.05rem;
+        grid-column: 1 / -1;
+      }
+
+      .calculator-form {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .form-section {
+        margin-bottom: 30px;
+      }
+
+      .form-section h2 {
+        font-size: 1.3rem;
+        color: #333;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #667eea;
+      }
+
+      .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .radio-option {
+        position: relative;
+        padding: 15px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .radio-option:hover {
+        border-color: #667eea;
+        background: #f8f9fa;
+      }
+
+      .radio-option input[type="radio"] {
+        margin-right: 12px;
+        cursor: pointer;
+      }
+
+      .radio-option.selected {
+        border-color: #667eea;
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.1) 0%,
+          rgba(118, 75, 162, 0.1) 100%
+        );
+      }
+
+      .option-label {
+        font-weight: 600;
+        color: #333;
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .option-description {
+        font-size: 0.9rem;
+        color: #666;
+        margin-left: 28px;
+      }
+
+      .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .checkbox-option {
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .checkbox-option:hover {
+        border-color: #667eea;
+        background: #f8f9fa;
+      }
+
+      .checkbox-option.selected {
+        border-color: #667eea;
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.1) 0%,
+          rgba(118, 75, 162, 0.1) 100%
+        );
+      }
+
+      .checkbox-option input[type="checkbox"] {
+        margin-right: 10px;
+        cursor: pointer;
+      }
+
+      .checkbox-label {
+        flex: 1;
+      }
+
+      .checkbox-price {
+        font-weight: 600;
+        color: #667eea;
+      }
+
+      .number-input-group {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-top: 10px;
+      }
+
+      .number-input-group label {
+        font-weight: 600;
+        color: #333;
+      }
+
+      .number-input-group input[type="number"] {
+        width: 80px;
+        padding: 8px 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        text-align: center;
+      }
+
+      .price-summary {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+      }
+
+      .summary-title {
+        font-size: 1.5rem;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #667eea;
+      }
+
+      .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+      }
+
+      .summary-label {
+        color: #666;
+      }
+
+      .summary-value {
+        font-weight: 600;
+        color: #333;
+      }
+
+      .summary-total {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #ddd;
+      }
+
+      .total-initial {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+      }
+
+      .total-initial .summary-value {
+        color: #667eea;
+        font-size: 1.5rem;
+      }
+
+      .monthly-cost {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1rem;
+        color: #666;
+      }
+
+      .recommendation {
+        margin-top: 20px;
+        padding: 15px;
+        background: #e8f0fe;
+        border-left: 4px solid #667eea;
+        border-radius: 5px;
+      }
+
+      .recommendation-title {
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 8px;
+      }
+
+      .recommendation-text {
+        font-size: 0.9rem;
+        color: #555;
+      }
+
+      @media (max-width: 968px) {
+        .container {
+          grid-template-columns: 1fr;
+        }
+
+        .price-summary {
+          position: relative;
+          top: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Build Your Custom Website</h1>
+      <p class="subtitle">
+        Select your preferences and see your pricing in real-time
+      </p>
+
+      <div class="calculator-form">
+        <div class="form-section">
+          <h2>1. Choose Your Platform</h2>
+          <div class="radio-group">
+            <label class="radio-option" data-option="platform">
+              <input type="radio" name="platform" value="custom" checked />
+              <span class="option-label">Custom Code</span>
+              <span class="option-description"
+                >High-performance, fully customized solution</span
+              >
+            </label>
+            <label class="radio-option" data-option="platform">
+              <input type="radio" name="platform" value="wordpress" />
+              <span class="option-label">WordPress</span>
+              <span class="option-description"
+                >Flexible CMS with easy content management</span
+              >
+            </label>
+            <label class="radio-option" data-option="platform">
+              <input type="radio" name="platform" value="wix" />
+              <span class="option-label">Wix</span>
+              <span class="option-description"
+                >User-friendly drag-and-drop builder</span
+              >
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>2. Select Number of Pages</h2>
+          <div class="radio-group">
+            <label class="radio-option" data-option="pages">
+              <input type="radio" name="pages" value="landing" checked />
+              <span class="option-label">Landing Page (1 page)</span>
+              <span class="option-description"
+                >Single page with contact form</span
+              >
+            </label>
+            <label class="radio-option" data-option="pages">
+              <input type="radio" name="pages" value="multipage" />
+              <span class="option-label">Multi-Page Website (3 pages)</span>
+              <span class="option-description"
+                >Home, Gallery, and Contact pages</span
+              >
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>3. Add Features (Optional)</h2>
+          <div class="checkbox-group">
+            <label class="checkbox-option">
+              <div class="checkbox-label">
+                <input type="checkbox" name="features" value="ecommerce" />
+                E-commerce Integration
+              </div>
+              <span class="checkbox-price">+$800</span>
+            </label>
+            <label class="checkbox-option">
+              <div class="checkbox-label">
+                <input type="checkbox" name="features" value="booking" />
+                Booking System
+              </div>
+              <span class="checkbox-price">+$600</span>
+            </label>
+            <label class="checkbox-option">
+              <div class="checkbox-label">
+                <input type="checkbox" name="features" value="blog" />
+                Blog Setup
+              </div>
+              <span class="checkbox-price">+$400</span>
+            </label>
+            <label class="checkbox-option">
+              <div class="checkbox-label">
+                <input type="checkbox" name="features" value="seo" />
+                SEO Optimization Package
+              </div>
+              <span class="checkbox-price">+$500</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>4. Calculate Long-Term Cost</h2>
+          <div class="number-input-group">
+            <label for="years">Project timeline:</label>
+            <input type="number" id="years" min="1" max="10" value="1" />
+            <span>year(s)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="price-summary">
+        <div class="summary-title">Your Custom Quote</div>
+
+        <div class="summary-item">
+          <span class="summary-label">Base Website:</span>
+          <span class="summary-value" id="basePrice">$1,500</span>
+        </div>
+
+        <div id="featuresList"></div>
+
+        <div class="summary-total">
+          <div class="total-initial">
+            <span><strong>Initial Build Cost:</strong></span>
+            <span class="summary-value" id="totalInitial">$1,500</span>
+          </div>
+          <div class="monthly-cost">
+            <span>Monthly Maintenance:</span>
+            <span id="monthlyMaintenance">$0/month</span>
+          </div>
+          <div class="monthly-cost" style="margin-top: 8px">
+            <span id="yearsLabel"><strong>1-Year Total:</strong></span>
+            <span
+              id="totalWithMaintenance"
+              style="color: #667eea; font-weight: 600; font-size: 1.1rem"
+              >$1,500</span
+            >
+          </div>
+        </div>
+
+        <div class="recommendation">
+          <div class="recommendation-title">💡 Recommendation</div>
+          <div class="recommendation-text" id="recommendationText">
+            Custom code is ideal for businesses needing fewer than two updates
+            per year.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const pricing = {
+        custom: {
+          landing: 1500,
+          multipage: 2800,
+          monthly: 0,
+          revisionCost: 300,
+          recommendation:
+            "Custom code is ideal for businesses needing fewer than two updates per year. High performance with minimal maintenance costs.",
+        },
+        wordpress: {
+          landing: 1500,
+          multipage: 2500,
+          monthly: 50,
+          recommendation:
+            "WordPress is perfect for businesses expecting regular content updates with built-in maintenance included.",
+        },
+        wix: {
+          landing: 1200,
+          multipage: 2500,
+          monthly: 21,
+          annual: 100,
+          recommendation:
+            "Wix is great for businesses wanting frequent self-managed updates with an easy-to-use interface.",
+        },
+      };
+
+      const features = {
+        ecommerce: 800,
+        booking: 600,
+        blog: 400,
+        seo: 500,
+      };
+
+      function calculatePrice() {
+        const platform = document.querySelector(
+          'input[name="platform"]:checked'
+        ).value;
+        const pages = document.querySelector(
+          'input[name="pages"]:checked'
+        ).value;
+        const years = parseInt(document.getElementById("years").value) || 1;
+        const selectedFeatures = Array.from(
+          document.querySelectorAll('input[name="features"]:checked')
+        );
+
+        // Base cost
+        let baseCost = pricing[platform][pages];
+
+        // Add features
+        let featureCost = 0;
+        selectedFeatures.forEach((feature) => {
+          featureCost += features[feature.value];
+        });
+
+        let initialCost = baseCost + featureCost;
+
+        // Monthly costs
+        let monthlyCost = pricing[platform].monthly;
+        let annualExtra = pricing[platform].annual || 0;
+        let maintenanceCost = monthlyCost * 12 * years + annualExtra * years;
+
+        let totalCost = initialCost + maintenanceCost;
+
+        // Update UI
+        document.getElementById("basePrice").textContent =
+          "$" + baseCost.toLocaleString();
+        document.getElementById("totalInitial").textContent =
+          "$" + initialCost.toLocaleString();
+
+        let monthlyDisplay = monthlyCost > 0 ? `$${monthlyCost}/month` : "None";
+        if (annualExtra > 0) {
+          monthlyDisplay += ` + $${annualExtra}/year hosting`;
+        }
+        document.getElementById("monthlyMaintenance").textContent =
+          monthlyDisplay;
+
+        document.getElementById(
+          "yearsLabel"
+        ).innerHTML = `<strong>${years}-Year Total:</strong>`;
+        document.getElementById("totalWithMaintenance").textContent =
+          "$" + totalCost.toLocaleString();
+
+        // Update features list
+        const featuresList = document.getElementById("featuresList");
+        featuresList.innerHTML = "";
+        selectedFeatures.forEach((feature) => {
+          const name = feature.parentElement.textContent.trim();
+          const cost = features[feature.value];
+          featuresList.innerHTML += `
+                    <div class="summary-item">
+                        <span class="summary-label">${name}</span>
+                        <span class="summary-value">+$${cost}</span>
+                    </div>
+                `;
+        });
+
+        // Update recommendation
+        let recommendation = pricing[platform].recommendation;
+        if (platform === "custom" && selectedFeatures.length > 0) {
+          recommendation += ` Note: Content revisions are $${pricing[platform].revisionCost} each.`;
+        }
+        document.getElementById("recommendationText").textContent =
+          recommendation;
+      }
+
+      // Event listeners
+      document.querySelectorAll('input[type="radio"]').forEach((radio) => {
+        radio.addEventListener("change", function () {
+          document
+            .querySelectorAll(".radio-option")
+            .forEach((opt) => opt.classList.remove("selected"));
+          this.closest(".radio-option").classList.add("selected");
+          calculatePrice();
+        });
+      });
+
+      document
+        .querySelectorAll('input[type="checkbox"]')
+        .forEach((checkbox) => {
+          checkbox.addEventListener("change", function () {
+            if (this.checked) {
+              this.closest(".checkbox-option").classList.add("selected");
+            } else {
+              this.closest(".checkbox-option").classList.remove("selected");
+            }
+            calculatePrice();
+          });
+        });
+
+      document
+        .getElementById("years")
+        .addEventListener("input", calculatePrice);
+
+      // Initialize
+      document.querySelector(".radio-option").classList.add("selected");
+      document.querySelectorAll(".radio-option")[3].classList.add("selected");
+      calculatePrice();
+    </script>
+  </body>
+</html>
